@@ -1,8 +1,0 @@
-C:\Users\harsh\OneDrive\Desktop\StudentManagement_CoreJava_Web\StudentManagement_CoreJava_Web\src\com\example\sms\FileStorage.java
-C:\Users\harsh\OneDrive\Desktop\StudentManagement_CoreJava_Web\StudentManagement_CoreJava_Web\src\com\example\sms\InvalidStudentException.java
-C:\Users\harsh\OneDrive\Desktop\StudentManagement_CoreJava_Web\StudentManagement_CoreJava_Web\src\com\example\sms\Person.java
-C:\Users\harsh\OneDrive\Desktop\StudentManagement_CoreJava_Web\StudentManagement_CoreJava_Web\src\com\example\sms\Student.java
-C:\Users\harsh\OneDrive\Desktop\StudentManagement_CoreJava_Web\StudentManagement_CoreJava_Web\src\com\example\sms\StudentController.java
-C:\Users\harsh\OneDrive\Desktop\StudentManagement_CoreJava_Web\StudentManagement_CoreJava_Web\src\com\example\sms\StudentManagementApplication.java
-C:\Users\harsh\OneDrive\Desktop\StudentManagement_CoreJava_Web\StudentManagement_CoreJava_Web\src\com\example\sms\StudentManager.java
-C:\Users\harsh\OneDrive\Desktop\StudentManagement_CoreJava_Web\StudentManagement_CoreJava_Web\src\com\example\sms\StudentOperations.java
