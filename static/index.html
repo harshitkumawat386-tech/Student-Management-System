@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Management System</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1f2937;--muted:#6b7280;--primary:#4f46e5;--danger:#dc2626;--border:#e5e7eb}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--primary);color:#fff;padding:18px 24px;font-size:1.3rem;font-weight:bold}
+main{max-width:1000px;margin:24px auto;padding:0 16px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;box-shadow:0 3px 12px #00000008}
+h2{margin:0 0 16px;font-size:1.05rem}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:grid;gap:5px;font-size:.85rem;color:var(--muted)}
+input{padding:10px;border:1px solid var(--border);border-radius:6px;font-size:.95rem}
+button{padding:9px 15px;border:0;border-radius:6px;cursor:pointer;background:var(--primary);color:white}
+button.secondary{background:white;color:var(--text);border:1px solid var(--border)}
+button.danger{background:var(--danger)}.actions{display:flex;gap:8px;align-items:end}
+.toolbar{display:flex;gap:12px;margin-bottom:12px}.toolbar input{flex:1}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--muted)}td .btns{display:flex;gap:6px}td button{padding:6px 10px;font-size:.8rem}
+#msg{min-height:20px;margin-top:12px;font-size:.9rem}.error{color:var(--danger)}.ok{color:#15803d}
+.empty{text-align:center;color:var(--muted);padding:22px}
+@media(max-width:600px){header{font-size:1.05rem}.card{padding:14px}}
+</style></head>
+<body>
+<header>🎓 Student Management System</header>
+<main>
+<section class="card">
+<h2 id="formTitle">Add student</h2>
+<form id="form">
+<label>Name<input id="name" required></label>
+<label>Email<input id="email" type="email" required></label>
+<label>Age<input id="age" type="number" min="5" max="100" required></label>
+<label>Course<input id="course" required></label>
+<label>Marks (0-100)<input id="marks" type="number" min="0" max="100" step="0.01" required></label>
+<div class="actions"><button type="submit" id="saveBtn">Add</button><button type="button" class="secondary" id="cancelBtn" hidden>Cancel</button></div>
+</form><div id="msg"></div>
+</section>
+<section class="card">
+<h2>Students (<span id="count">0</span>)</h2>
+<div class="toolbar"><input id="search" placeholder="Search by name or course..."></div>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Age</th><th>Course</th><th>Marks</th><th>Actions</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+</section></main>
+<script>
+const API='/api/students',$=id=>document.getElementById(id);let editingId=null;
+function showMsg(t,ok){$('msg').textContent=t;$('msg').className=ok?'ok':'error';}
+function formBody(){return new URLSearchParams({name:$('name').value.trim(),email:$('email').value.trim(),age:$('age').value,course:$('course').value.trim(),marks:$('marks').value});}
+async function load(){try{let q=$('search').value.trim();let r=await fetch(API+(q?'?q='+encodeURIComponent(q):''));let list=await r.json();$('count').textContent=list.length;
+$('rows').innerHTML=list.length?list.map(s=>`<tr><td>${s.id}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.email)}</td><td>${s.age}</td><td>${escapeHtml(s.course)}</td><td>${s.marks}</td><td><div class="btns"><button class="secondary" onclick="editStudent(${s.id})">Edit</button><button class="danger" onclick="deleteStudent(${s.id})">Delete</button></div></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No students found</td></tr>';
+}catch(e){showMsg('Cannot connect to Java server. Please restart the application.',false);}}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function editStudent(id){let list=await(await fetch(API)).json();let s=list.find(x=>x.id===id);if(!s)return;
+editingId=id;$('name').value=s.name;$('email').value=s.email;$('age').value=s.age;$('course').value=s.course;$('marks').value=s.marks;
+$('formTitle').textContent='Edit student #'+id;$('saveBtn').textContent='Update';$('cancelBtn').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+function resetForm(){editingId=null;$('form').reset();$('formTitle').textContent='Add student';$('saveBtn').textContent='Add';$('cancelBtn').hidden=true;}
+async function deleteStudent(id){if(!confirm('Delete student #'+id+'?'))return;let r=await fetch(API+'/'+id,{method:'DELETE'});if(r.ok){showMsg('Student deleted',true);load();}else showMsg('Could not delete student',false);}
+$('form').addEventListener('submit',async e=>{e.preventDefault();let r=await fetch(editingId?API+'/'+editingId:API,{method:editingId?'PUT':'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formBody()});
+if(r.ok){showMsg(editingId?'Student updated':'Student added',true);resetForm();load();}else{let err=await r.json().catch(()=>({}));showMsg(err.message||'Something went wrong',false);}});
+$('cancelBtn').addEventListener('click',resetForm);let timer;$('search').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,250);});load();
+</script></body></html>
